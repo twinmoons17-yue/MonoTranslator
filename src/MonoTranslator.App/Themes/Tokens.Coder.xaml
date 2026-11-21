@@ -1,0 +1,43 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Coder 风格主题：暗色代码编辑器 + 毛玻璃背景 -->
+    <SolidColorBrush x:Key="MT.Brush.Window" Color="#1E1F22" />
+    <SolidColorBrush x:Key="MT.Brush.Surface" Color="#232428" />
+    <SolidColorBrush x:Key="MT.Brush.SurfaceRaised" Color="#2A2B30" />
+    <SolidColorBrush x:Key="MT.Brush.Input" Color="#1B1C20" />
+    <SolidColorBrush x:Key="MT.Brush.Border" Color="#33353B" />
+    <SolidColorBrush x:Key="MT.Brush.BorderStrong" Color="#4A4D55" />
+    <SolidColorBrush x:Key="MT.Brush.TextPrimary" Color="#D7DAE0" />
+    <SolidColorBrush x:Key="MT.Brush.TextSecondary" Color="#8B909A" />
+    <SolidColorBrush x:Key="MT.Brush.TextDisabled" Color="#5C616B" />
+    <SolidColorBrush x:Key="MT.Brush.Accent" Color="#E5A66B" />
+    <SolidColorBrush x:Key="MT.Brush.AccentHover" Color="#F0B77F" />
+    <SolidColorBrush x:Key="MT.Brush.AccentPressed" Color="#CF8F52" />
+    <SolidColorBrush x:Key="MT.Brush.AccentForeground" Color="#1E1F22" />
+    <SolidColorBrush x:Key="MT.Brush.Success" Color="#A9C9A0" />
+    <SolidColorBrush x:Key="MT.Brush.Warning" Color="#E8C07A" />
+    <SolidColorBrush x:Key="MT.Brush.Danger" Color="#F07178" />
+    <SolidColorBrush x:Key="MT.Brush.FocusRing" Color="#7DCFFF" />
+    <SolidColorBrush x:Key="MT.Brush.Transparent" Color="Transparent" />
+    <SolidColorBrush x:Key="MT.Brush.HoverOverlay" Color="#18FFFFFF" />
+
+    <!-- Coder 语义色 -->
+    <SolidColorBrush x:Key="MT.Brush.Coder.Glass" Color="#331E1F22" />
+    <SolidColorBrush x:Key="MT.Brush.Coder.Gutter" Color="#17181B" />
+    <SolidColorBrush x:Key="MT.Brush.Coder.LineNumber" Color="#5C6370" />
+    <SolidColorBrush x:Key="MT.Brush.Coder.Project" Color="#E5A66B" />
+    <SolidColorBrush x:Key="MT.Brush.Coder.Language" Color="#7DCFFF" />
+    <SolidColorBrush x:Key="MT.Brush.Coder.Tone" Color="#F07178" />
+    <SolidColorBrush x:Key="MT.Brush.Coder.Translation" Color="#C3E88D" />
+    <SolidColorBrush x:Key="MT.Brush.Coder.Comment" Color="#6A737D" />
+    <SolidColorBrush x:Key="MT.Brush.Coder.Selection" Color="#264F78" />
+    <SolidColorBrush x:Key="MT.Brush.Coder.Hint" Color="#7F848E" />
+    <SolidColorBrush x:Key="MT.Brush.Coder.TrafficRed" Color="#FF5F57" />
+    <SolidColorBrush x:Key="MT.Brush.Coder.TrafficYellow" Color="#FEBC2E" />
+    <SolidColorBrush x:Key="MT.Brush.Coder.TrafficGreen" Color="#28C840" />
+
+    <FontFamily x:Key="MT.Font.Ui">JetBrains Mono, Cascadia Mono, Consolas, Microsoft YaHei UI</FontFamily>
+    <FontFamily x:Key="MT.Font.Display">JetBrains Mono, Cascadia Mono, Consolas, Microsoft YaHei UI</FontFamily>
+    <FontFamily x:Key="MT.Font.Icon">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+    <FontFamily x:Key="MT.Font.Mono">JetBrains Mono, Cascadia Mono, Consolas, Microsoft YaHei UI</FontFamily>
+</ResourceDictionary>

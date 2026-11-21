@@ -1,0 +1,41 @@
+# 构建产物
+bin/
+obj/
+dist/
+publish/
+out/
+
+# IDE
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+
+# 离线发布缓存
+.offline-nuget/
+.nuget-packages/
+
+# 本机开发/沙箱临时目录
+.dotnet-home/
+.probe/
+.tmp/
+
+# 本地密钥（绝不提交）
+API-key.txt
+api-key.txt
+**/api-key.txt
+
+# 日志与临时文件
+*.log
+*.tmp
+*.bak
+
+# 系统
+Thumbs.db
+Desktop.ini
+
+# 本地安装器工具与测试产物
+.installer-tools/
+.install-test/
+release/*.nsi

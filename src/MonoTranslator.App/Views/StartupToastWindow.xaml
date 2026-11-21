@@ -1,0 +1,31 @@
+<Window x:Class="MonoTranslator.App.Views.StartupToastWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MonoTranslator 已启动" Width="340" Height="98" SizeToContent="Manual"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False"
+        Topmost="True" Focusable="False" WindowStartupLocation="Manual"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown">
+    <Border Margin="8" CornerRadius="10" Padding="12,10"
+            Background="#F224252A" BorderBrush="{StaticResource MT.Brush.BorderStrong}" BorderThickness="1">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="18" ShadowDepth="0" Opacity="0.5" Color="Black" />
+        </Border.Effect>
+        <StackPanel>
+            <StackPanel Orientation="Horizontal">
+                <Ellipse Width="8" Height="8" Fill="{StaticResource MT.Brush.Coder.TrafficGreen}"
+                         VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBlock Text="MonoTranslator" FontSize="12" FontWeight="SemiBold"
+                           Foreground="{StaticResource MT.Brush.Coder.Project}" />
+                <TextBlock Text=" 已启动" FontSize="12"
+                           Foreground="{StaticResource MT.Brush.TextPrimary}" />
+            </StackPanel>
+            <TextBlock x:Name="HintText" Text="Ctrl+Alt+T 呼出 · 托盘图标可能在 ^ 折叠区"
+                       Margin="16,5,0,0" FontSize="10"
+                       Foreground="{StaticResource MT.Brush.Coder.Hint}" />
+            <TextBlock Text="再次双击 exe 可呼出窗口"
+                       Margin="16,3,0,0" FontSize="10"
+                       Foreground="{StaticResource MT.Brush.Coder.Hint}" />
+        </StackPanel>
+    </Border>
+</Window>
