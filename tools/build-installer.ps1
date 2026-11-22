@@ -19,7 +19,7 @@ try {
     Pop-Location
 }
 
-$setup = Join-Path $release "MonoTranslator-Setup-0.4.19.exe"
+$setup = Join-Path $release "MonoTranslator-Setup-0.4.21.exe"
 if (-not (Test-Path -LiteralPath $setup)) { throw "未生成安装包：$setup" }
 
 # 若本机存在 Monotober 代码签名证书，则签名安装包

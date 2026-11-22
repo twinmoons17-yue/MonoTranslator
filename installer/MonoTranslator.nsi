@@ -3,7 +3,7 @@ Unicode true
 !include "MUI2.nsh"
 
 !define APP_NAME "MonoTranslator"
-!define APP_VERSION "0.4.19"
+!define APP_VERSION "0.4.21"
 !define APP_PUBLISHER "单面性拾月 / Monotober"
 !define APP_EXE "MonoTranslator.exe"
 !define APP_UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\MonoTranslator"
@@ -18,7 +18,7 @@ SetCompressorDictSize 32
 Icon "..\assets\icon.ico"
 UninstallIcon "..\assets\icon.ico"
 
-VIProductVersion "0.4.19.0"
+VIProductVersion "0.4.21.0"
 VIAddVersionKey "ProductName" "MonoTranslator"
 VIAddVersionKey "CompanyName" "Monotober"
 VIAddVersionKey "FileDescription" "MonoTranslator 安装程序"

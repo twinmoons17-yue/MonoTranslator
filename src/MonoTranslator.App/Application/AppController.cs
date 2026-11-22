@@ -22,6 +22,7 @@ public sealed class AppController : IDisposable
     private readonly TranslationSessionController _session;
     private readonly IHistoryStore _historyStore;
     private readonly IStartupRegistrationService _startupRegistration;
+    private readonly SelectionCaptureService _selectionCapture;
 
     private TrayIconService? _tray;
     private QuickTranslateWindow? _quickWindow;
@@ -56,6 +57,7 @@ public sealed class AppController : IDisposable
         _session = session;
         _historyStore = historyStore;
         _startupRegistration = startupRegistration;
+        _selectionCapture = new SelectionCaptureService(logger);
 
         _hotkey.Pressed += OnHotkeyPressed;
         _singleInstance.CommandReceived += OnSingleInstanceCommand;
@@ -95,14 +97,41 @@ public sealed class AppController : IDisposable
         }
     }
 
-    public void ShowQuickWindow()
+    public void ShowQuickWindow() => _ = ShowQuickWindowAsync();
+
+    /// <summary>呼出前尝试捕获前台应用中选中的文本；有选中文本时填入 Content 并自动翻译为中文。</summary>
+    public async Task ShowQuickWindowAsync()
     {
+        if (_disposed) return;
+
         var captured = _foreground.Capture();
         if (captured is { } focus) _lastFocusTarget = focus;
 
+        string? selection = null;
+        try
+        {
+            selection = await _selectionCapture.TryCaptureAsync().ConfigureAwait(true);
+        }
+        catch (Exception ex)
+        {
+            _logger.Warn("读取选中文本失败（忽略，按普通呼出处理）", ex);
+        }
+
+        if (_disposed) return;
+
         EnsureQuickWindow();
         _quickViewModel?.OnShown();
+        if (!string.IsNullOrWhiteSpace(selection))
+        {
+            _quickViewModel?.ApplyCapturedSelection(selection);
+        }
+
         _quickWindow!.ShowAndActivate();
+
+        if (!string.IsNullOrWhiteSpace(selection))
+        {
+            await _quickViewModel!.TranslateAsync().ConfigureAwait(true);
+        }
     }
 
     public void HideQuickWindow(bool restoreFocus = true)

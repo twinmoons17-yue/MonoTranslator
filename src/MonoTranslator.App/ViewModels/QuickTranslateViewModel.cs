@@ -387,6 +387,18 @@ public sealed class QuickTranslateViewModel : ObservableObject
     public void SetContentFocused(bool focused) => IsContentFocused = focused;
     public void SetResultFocused(bool focused) => IsResultFocused = focused;
 
+    /// <summary>呼出前捕获到选中文本：填入 Content，并默认翻译为中文。</summary>
+    public void ApplyCapturedSelection(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return;
+        _settings.Translation.TargetLanguage = "zh-CN";
+        SaveSettings();
+        InputText = text.Trim();
+        ResultText = string.Empty;
+        LanguageCode = LanguageCodes.ToBadge("zh-CN");
+        StatusText = "已捕获选中文本 · 默认翻译为中文";
+    }
+
     public void UseHistoryEntry(HistoryEntry entry)
     {
         if (entry is null) return;

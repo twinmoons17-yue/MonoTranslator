@@ -92,6 +92,10 @@ internal static class NativeMethods
     public const uint KeyEventKeyUp = 0x0002;
     public const ushort VkControl = 0x11;
     public const ushort VkV = 0x56;
+    public const ushort VkC = 0x43;
+
+    [DllImport("user32.dll")]
+    public static extern uint GetClipboardSequenceNumber();
 
     [StructLayout(LayoutKind.Sequential)]
     public struct INPUT
