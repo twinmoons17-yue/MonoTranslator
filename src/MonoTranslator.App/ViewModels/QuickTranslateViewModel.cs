@@ -396,7 +396,7 @@ public sealed class QuickTranslateViewModel : ObservableObject
         InputText = text.Trim();
         ResultText = string.Empty;
         LanguageCode = LanguageCodes.ToBadge("zh-CN");
-        StatusText = "已捕获选中文本 · 默认翻译为中文";
+        StatusText = "已捕获选中文本 · 按 Enter 翻译为中文";
     }
 
     public void UseHistoryEntry(HistoryEntry entry)

@@ -4,7 +4,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <Deterministic>true</Deterministic>
-    <Version>0.4.21</Version>
+    <Version>0.4.22</Version>
     <Authors>单面性拾月 / Monotober</Authors>
     <Company>Monotober</Company>
     <Product>MonoTranslator</Product>

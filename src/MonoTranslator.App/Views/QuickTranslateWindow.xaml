@@ -10,6 +10,7 @@
         Foreground="{StaticResource MT.Brush.TextPrimary}"
         FontFamily="{StaticResource MT.Font.Mono}"
         SourceInitialized="Window_SourceInitialized"
+        PreviewKeyDown="Window_PreviewKeyDown"
         KeyDown="Window_KeyDown">
     <Border x:Name="RootBorder" Margin="6" CornerRadius="10"
             Background="{StaticResource MT.Brush.Coder.Glass}"
@@ -85,7 +86,7 @@
                         </Style>
                     </Border.Style>
                     <TextBox x:Name="LanguageBox" MinWidth="16" Width="Auto" MaxWidth="100" MaxLength="24"
-                             ToolTip="语言代码或名称，如 EN / 俄语 / Russian"
+                             ToolTip="Tab / Shift+Tab 切换区域 · 语言代码或名称，如 EN / 俄语 / Russian"
                              Text="{Binding LanguageCode, UpdateSourceTrigger=PropertyChanged}"
                              Background="Transparent" BorderThickness="0" Padding="0,0,0,1"
                              FontFamily="{StaticResource MT.Font.Mono}" FontSize="14"
@@ -116,7 +117,7 @@
                        Foreground="{StaticResource MT.Brush.Coder.LineNumber}" />
             <Grid Grid.Row="3" Grid.RowSpan="2" Grid.Column="1">
                 <TextBox x:Name="ContentBox" Style="{StaticResource MT.Coder.Editor}"
-                         ToolTip="Enter 翻译 · Ctrl+Enter / Shift+Enter 换行"
+                         ToolTip="Tab / Shift+Tab 切换区域 · Enter 翻译 · Ctrl+Enter / Shift+Enter 换行"
                          Text="{Binding InputText, UpdateSourceTrigger=PropertyChanged}"
                          Margin="4,1,16,1" VerticalContentAlignment="Top"
                          MinLines="2" MaxLines="2"

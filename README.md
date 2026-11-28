@@ -38,18 +38,25 @@
 
 ## ✨ 自动捕获选中文本
 
-呼出翻译窗口前，如果你已在其他应用里选中文本，MonoTranslator 会自动读取该选区填入 Content，并**默认翻译为中文**（目标语言自动切到 ZH）。随后自动开始翻译，无需手动粘贴。
+呼出翻译窗口前，如果你已在其他应用里选中文本，MonoTranslator 会自动读取该选区填入 Content，并**默认翻译为中文**（目标语言自动切到 ZH），光标停在 Content，按 Enter 即可翻译。
 
 > 通过 Ctrl+C + 剪贴板回读实现，读取后会恢复原剪贴板内容。没有选中文本时保持原有行为。
+
+## ⌨️ 键盘效率
+
+- **Tab / Shift+Tab**：在「目标语言 → Content → T_Content」三个区域之间循环。
+- **Enter**：翻译；**Ctrl+Enter / Shift+Enter**：在 Content 内换行。
+- 翻译完成后不再弹托盘通知；结果仍会按设置自动复制/粘贴。
+- 呼出前若其他应用有选中文本，会自动填入 Content，目标语言切到中文；按 Enter 开始翻译。
 
 ## 🚀 快速开始
 
 ### 方式一：安装包（推荐）
 
-下载 [MonoTranslator-Setup-0.4.21.exe](release/MonoTranslator-Setup-0.4.21.exe)（当前用户安装，无需管理员）。
+下载 [MonoTranslator-Setup-0.4.22.exe](https://github.com/twinmoons17-yue/MonoTranslator/releases/download/v0.4.22/MonoTranslator-Setup-0.4.22.exe)（当前用户安装，无需管理员）。
 
 - **安装**：双击安装包 → 选择目录 → 安装。自动创建桌面/开始菜单快捷方式，并注册到「应用和功能」。
-- **静默安装**：`MonoTranslator-Setup-0.4.21.exe /S`
+- **静默安装**：`MonoTranslator-Setup-0.4.22.exe /S`
 - **卸载**：开始菜单 → `MonoTranslator → 卸载 MonoTranslator`，或 设置 → 应用 → 已安装的应用 → MonoTranslator → 卸载。
 - **静默卸载**：`%LOCALAPPDATA%\Programs\MonoTranslator\uninstall.exe /S`（保留用户数据）
 - **安装目录**：`%LOCALAPPDATA%\Programs\MonoTranslator`；用户数据仍在 `%USERPROFILE%\.monoTranslator`。
@@ -58,7 +65,7 @@
 
 ### 方式二：单文件运行
 
-直接运行 `dist\MonoTranslator.exe`（框架依赖单文件，约 896 KB），同样需要 .NET 10 Desktop Runtime。
+直接运行 `dist\MonoTranslator.exe`（框架依赖单文件，约 883 KB），同样需要 .NET 10 Desktop Runtime。
 
 ### 从源码构建
 
@@ -193,6 +200,17 @@ Windows 11 默认把新应用图标折叠进任务栏 `^` 区，属系统行为�
 - **按住拖动**：可把徽标拖到任意位置
 - **单击**：呼出翻译窗口
 - **右键**：打开翻译 / 设置 / 退出
+
+### 安装包报错「Error writing temporary file」？
+
+NSIS 安装器需要写入 `%TEMP%`。请把安装包复制到**项目文件夹外**（桌面、下载目录等）再运行，不要在项目目录内直接安装。
+
+### 安装包打不开 / 无法运行？
+
+如果双击安装包没有反应，通常是 SmartScreen 拦截了自签名安装包：
+
+1. 右键安装包 → 属性 → 常规 → 勾选「解除锁定」→ 确定，再双击。
+2. 安装后若仍无法启动，把具体错误截图发我。
 
 ### 出现 SmartScreen 提示？
 

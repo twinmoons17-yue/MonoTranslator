@@ -34,7 +34,7 @@ public partial class QuickTranslateWindow : Window
         viewModel.ResultFocusRequested += OnResultFocusRequested;
     }
 
-    public void ShowAndActivate()
+    public void ShowAndActivate(bool focusContent = false)
     {
         Show();
         UpdateLayout();
@@ -51,8 +51,16 @@ public partial class QuickTranslateWindow : Window
         {
             Topmost = _viewModel.AlwaysOnTop;
             WindowPlacement.BringToForeground(this);
-            LanguageBox.Focus();
-            LanguageBox.SelectAll();
+            if (focusContent)
+            {
+                ContentBox.Focus();
+                ContentBox.CaretIndex = ContentBox.Text.Length;
+            }
+            else
+            {
+                LanguageBox.Focus();
+                LanguageBox.SelectAll();
+            }
         }));
     }
 
@@ -124,6 +132,63 @@ public partial class QuickTranslateWindow : Window
         WindowEffects.TryEnableAcrylic(this);
     }
 
+    private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Tab) return;
+
+        var modifiers = Keyboard.Modifiers;
+        if ((modifiers & ~ModifierKeys.Shift) != 0) return;
+        if (!LanguageBox.IsKeyboardFocusWithin && !ContentBox.IsKeyboardFocusWithin && !ResultBox.IsKeyboardFocusWithin)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        CycleEditableFocus((modifiers & ModifierKeys.Shift) != 0);
+    }
+
+    /// <summary>Tab / Shift+Tab 在「语言 → Content → T_Content」三个区域循环。</summary>
+    private void CycleEditableFocus(bool backwards)
+    {
+        if (LanguageBox.IsKeyboardFocusWithin)
+        {
+            if (backwards)
+            {
+                FocusResultBox();
+            }
+            else if (_viewModel.CommitLanguage())
+            {
+                ContentBox.Focus();
+            }
+            return;
+        }
+
+        if (ContentBox.IsKeyboardFocusWithin)
+        {
+            if (backwards) FocusLanguageBox();
+            else FocusResultBox();
+            return;
+        }
+
+        if (ResultBox.IsKeyboardFocusWithin)
+        {
+            if (backwards) ContentBox.Focus();
+            else FocusLanguageBox();
+        }
+    }
+
+    private void FocusLanguageBox()
+    {
+        LanguageBox.Focus();
+        LanguageBox.SelectAll();
+    }
+
+    private void FocusResultBox()
+    {
+        ResultBox.Focus();
+        if (!string.IsNullOrEmpty(ResultBox.Text)) ResultBox.SelectAll();
+    }
+
     private void Window_KeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key != Key.Escape) return;
@@ -179,10 +244,6 @@ public partial class QuickTranslateWindow : Window
             case Key.Escape:
                 e.Handled = true;
                 _ = _viewModel.RequestCloseAsync(false);
-                break;
-            case Key.Tab:
-                e.Handled = true;
-                ContentBox.Focus();
                 break;
         }
     }

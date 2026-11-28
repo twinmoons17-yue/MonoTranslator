@@ -126,12 +126,7 @@ public sealed class AppController : IDisposable
             _quickViewModel?.ApplyCapturedSelection(selection);
         }
 
-        _quickWindow!.ShowAndActivate();
-
-        if (!string.IsNullOrWhiteSpace(selection))
-        {
-            await _quickViewModel!.TranslateAsync().ConfigureAwait(true);
-        }
+        _quickWindow!.ShowAndActivate(focusContent: !string.IsNullOrWhiteSpace(selection));
     }
 
     public void HideQuickWindow(bool restoreFocus = true)
@@ -165,15 +160,15 @@ public sealed class AppController : IDisposable
 
         if (target is not { } focusTarget || !_foreground.IsStillValid(focusTarget))
         {
-            _tray?.ShowBalloon("翻译结果已复制", "原窗口已不可用，请手动粘贴");
+            // 原窗口已失效时不再弹托盘通知，避免每次翻译后被提示打断。
+            _logger.Info("自动粘贴跳过：原窗口已不可用，结果仍在剪贴板");
             return;
         }
 
         var result = await _autoPaste.PasteAsync(focusTarget).ConfigureAwait(true);
         if (!result.Success)
         {
-            _logger.Warn($"自动粘贴失败：{result.ErrorCode} {result.ErrorMessage}");
-            _tray?.ShowBalloon("翻译结果已复制", "自动粘贴失败，请手动 Ctrl+V");
+            _logger.Warn($"自动粘贴失败（不弹通知，结果仍在剪贴板）：{result.ErrorCode} {result.ErrorMessage}");
         }
     }
 
