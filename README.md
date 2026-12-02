@@ -1,5 +1,7 @@
 # MonoTranslator
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 > **单面性拾月 / Monotober** 出品 · Windows 快速翻译工具
 
 按下全局快捷键 `Ctrl + Alt + T`，呼出一个**毛玻璃 Coder 风格**小窗，输入或粘贴文本，调用 OpenAI 兼容接口**流式翻译**，译文自动复制到剪贴板，关闭窗口时**默认自动粘回原应用**——全程不打断当前工作。
@@ -219,6 +221,10 @@ NSIS 安装器需要写入 `%TEMP%`。请把安装包复制到**项目文件夹�
 ### 提示「已有实例在运行」？
 
 再次启动时若检测到旧实例，会弹窗提示：可结束旧实例并启动当前版本，解决旧版实例静默占用、托盘不刷新的问题。
+
+## 📄 License
+
+本项目基于 [MIT License](LICENSE) 开源。
 
 ## 👤 作者
 
