@@ -41,10 +41,10 @@ Windows 快速翻译工具，由 **单面性拾月 / Monotober** 开发。
 
 ### 安装包（推荐）
 
-下载 [MonoTranslator-Setup-0.4.23.exe](https://github.com/twinmoons17-yue/MonoTranslator/releases/download/v0.4.23/MonoTranslator-Setup-0.4.23.exe)（当前用户安装，无需管理员）。
+下载 [MonoTranslator-Setup-0.4.24.exe](https://github.com/twinmoons17-yue/MonoTranslator/releases/download/v0.4.24/MonoTranslator-Setup-0.4.24.exe)（当前用户安装，无需管理员）。
 
 - 安装：双击安装包，选择目录后安装。自动创建桌面与开始菜单快捷方式，并注册到「应用和功能」。
-- 静默安装：`MonoTranslator-Setup-0.4.23.exe /S`
+- 静默安装：`MonoTranslator-Setup-0.4.24.exe /S`
 - 卸载：开始菜单 → `MonoTranslator → 卸载 MonoTranslator`，或 设置 → 应用 → 已安装的应用 → 卸载。
 - 静默卸载：`%LOCALAPPDATA%\Programs\MonoTranslator\uninstall.exe /S`（保留用户数据）
 - 安装目录：`%LOCALAPPDATA%\Programs\MonoTranslator`；用户数据位于 `%USERPROFILE%\.monoTranslator`。

@@ -51,7 +51,7 @@ public partial class QuickTranslateWindow : Window
         {
             Topmost = _viewModel.AlwaysOnTop;
             WindowPlacement.BringToForeground(this);
-            if (focusContent)
+            if (focusContent || _viewModel.HasCapturedSelection)
             {
                 ContentBox.Focus();
                 ContentBox.CaretIndex = ContentBox.Text.Length;
@@ -62,6 +62,13 @@ public partial class QuickTranslateWindow : Window
                 LanguageBox.SelectAll();
             }
         }));
+    }
+
+    /// <summary>选中文本捕获结果晚于窗口显示时，把焦点移到 Content 末尾。</summary>
+    public void FocusContentBox()
+    {
+        ContentBox.Focus();
+        ContentBox.CaretIndex = ContentBox.Text.Length;
     }
 
     /// <summary>首次启动居中；之后恢复上次关闭/隐藏时的位置（位置无效时自动居中）。</summary>

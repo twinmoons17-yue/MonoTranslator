@@ -31,6 +31,7 @@ public sealed class AppController : IDisposable
     private FirstRunWindow? _firstRunWindow;
     private RunningBadgeWindow? _runningBadge;
     private FocusTarget? _lastFocusTarget;
+    private bool _showInProgress;
     private bool _disposed;
 
     public AppController(
@@ -102,36 +103,60 @@ public sealed class AppController : IDisposable
     /// <summary>呼出前尝试捕获前台应用中选中的文本；有选中文本时填入 Content 并自动翻译为中文。</summary>
     public async Task ShowQuickWindowAsync()
     {
-        if (_disposed) return;
-
-        var captured = _foreground.Capture();
-        if (captured is { } focus) _lastFocusTarget = focus;
-
-        string? selection = null;
-        // 前台是桌面 / 任务栏 / 本程序自己的窗口时（Capture 返回 null）没有可供复制的选区，
-        // 直接跳过，避免无谓地等待捕获超时、注入 Ctrl+C 或触碰剪贴板。
-        if (captured is not null)
+        // 捕获期间窗口还没显示，用户可能连按热键再次触发；不防重入会并发多个捕获任务，
+        // 同时读写剪贴板 / 反复调用 OnShown 清空输入。
+        if (_disposed || _showInProgress) return;
+        _showInProgress = true;
+        try
         {
-            try
+            var captured = _foreground.Capture();
+            if (captured is { } focus) _lastFocusTarget = focus;
+
+            string? selection = null;
+            var shown = false;
+
+            void ShowWindow()
             {
-                selection = await _selectionCapture.TryCaptureAsync().ConfigureAwait(true);
+                if (_disposed) return;
+                EnsureQuickWindow();
+                _quickViewModel?.OnShown();
+                _quickWindow!.ShowAndActivate(focusContent: false);
+                shown = true;
             }
-            catch (Exception ex)
+
+            // 前台是桌面 / 任务栏 / 本程序自己的窗口时（Capture 返回 null）没有可供复制的选区，
+            // 直接跳过，避免无谓地等待捕获超时、注入 Ctrl+C 或触碰剪贴板。
+            if (captured is not null)
             {
-                _logger.Warn("读取选中文本失败（忽略，按普通呼出处理）", ex);
+                try
+                {
+                    // 发出 Ctrl+C 后由回调立刻把窗口显示出来（不再等剪贴板轮询结束）；
+                    // 捕获到文本后再填进 Content。
+                    selection = await _selectionCapture.TryCaptureAsync(ShowWindow).ConfigureAwait(true);
+                }
+                catch (Exception ex)
+                {
+                    _logger.Warn("读取选中文本失败（忽略，按普通呼出处理）", ex);
+                }
+            }
+
+            if (_disposed) return;
+
+            if (!shown)
+            {
+                ShowWindow();
+            }
+
+            if (!string.IsNullOrWhiteSpace(selection))
+            {
+                _quickViewModel?.ApplyCapturedSelection(selection);
+                _quickWindow?.FocusContentBox();
             }
         }
-
-        if (_disposed) return;
-
-        EnsureQuickWindow();
-        _quickViewModel?.OnShown();
-        if (!string.IsNullOrWhiteSpace(selection))
+        finally
         {
-            _quickViewModel?.ApplyCapturedSelection(selection);
+            _showInProgress = false;
         }
-
-        _quickWindow!.ShowAndActivate(focusContent: !string.IsNullOrWhiteSpace(selection));
     }
 
     public void HideQuickWindow(bool restoreFocus = true)

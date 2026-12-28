@@ -1,5 +1,5 @@
-using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Windows.Media.Imaging;
 using MonoTranslator.Core.Abstractions;
 
 namespace MonoTranslator.App.Platform;
@@ -9,7 +9,7 @@ public sealed class SelectionCaptureService
 {
     private const int PollIntervalMilliseconds = 25;
     private const int MaxPollAttempts = 12; // 约 300ms
-    private const int ModifierReleaseTimeoutMilliseconds = 600;
+    private const int AfterInjectDisplayDelayMilliseconds = 20;
 
     private static readonly ushort[] ModifierKeys =
     {
@@ -24,19 +24,21 @@ public sealed class SelectionCaptureService
         _logger = logger;
     }
 
-    public async Task<string?> TryCaptureAsync(CancellationToken cancellationToken = default)
+    /// <summary>尝试捕获前台选区文本。注入 Ctrl+C 后短暂等待即调用 <paramref name="afterInject"/>（用来立刻显示窗口），
+    /// 再继续轮询剪贴板结果；无选区时最多轮询约 300ms。</summary>
+    public async Task<string?> TryCaptureAsync(Action? afterInject = null, CancellationToken cancellationToken = default)
     {
         var foreground = NativeMethods.GetForegroundWindow();
         if (foreground == IntPtr.Zero) return null;
         NativeMethods.GetWindowThreadProcessId(foreground, out var processId);
         if (processId == 0 || processId == (uint)Environment.ProcessId) return null;
 
-        // 热键（默认 Ctrl+Alt+T）触发时修饰键往往还按着：立即注入 Ctrl+C 会被前台应用
-        // 当作 Ctrl+Alt+C 之类的组合键而不会复制。先等用户松开修饰键再注入。
-        if (!await WaitForModifiersReleasedAsync(cancellationToken).ConfigureAwait(true))
+        // 热键（默认 Ctrl+Alt+T）触发时修饰键往往还按着，此时直接注入 Ctrl+C 会被前台应用
+        // 当作 Ctrl+Alt+C 之类的组合键而不会复制。不干等用户松手（按住热键等窗口时永远等不到）：
+        // 立即向仍按住的修饰键注入 key-up 清掉逻辑按下状态，再注入 Ctrl+C。
+        if (ReleaseHeldModifiers())
         {
-            _logger.Info("选中文本捕获：修饰键持续按住，跳过捕获");
-            return null;
+            _logger.Info("选中文本捕获：修饰键仍按住，已模拟松开后再注入 Ctrl+C");
         }
 
         var previous = TryGetClipboardData();
@@ -61,6 +63,11 @@ public sealed class SelectionCaptureService
                 _logger.Warn($"选中文本捕获：SendInput 只发送了 {sent}/{inputs.Length} 个事件（Win32Error={Marshal.GetLastWin32Error()}）");
                 return null;
             }
+
+            // 给前台应用一点时间处理复制命令，然后把翻译窗口显示出来；
+            // 不等剪贴板轮询结束，避免呼出被慢应用的超时等待拖住。
+            await Task.Delay(AfterInjectDisplayDelayMilliseconds, cancellationToken).ConfigureAwait(true);
+            afterInject?.Invoke();
 
             for (var i = 0; i < MaxPollAttempts; i++)
             {
@@ -101,26 +108,22 @@ public sealed class SelectionCaptureService
         }
     }
 
-    private static async Task<bool> WaitForModifiersReleasedAsync(CancellationToken cancellationToken)
+    /// <summary>向仍按住的修饰键注入 key-up，清掉它们的逻辑按下状态（不影响用户后续物理松手）。
+    /// 返回是否实际发送了 key-up。</summary>
+    private static bool ReleaseHeldModifiers()
     {
-        var stopwatch = Stopwatch.StartNew();
-        while (IsAnyModifierDown())
-        {
-            if (stopwatch.ElapsedMilliseconds >= ModifierReleaseTimeoutMilliseconds) return false;
-            await Task.Delay(15, cancellationToken).ConfigureAwait(true);
-        }
-
-        return true;
-    }
-
-    private static bool IsAnyModifierDown()
-    {
+        var inputs = new List<NativeMethods.INPUT>();
         foreach (var key in ModifierKeys)
         {
-            if ((NativeMethods.GetAsyncKeyState(key) & 0x8000) != 0) return true;
+            if ((NativeMethods.GetAsyncKeyState(key) & 0x8000) != 0)
+            {
+                inputs.Add(NativeMethods.CreateKeyInput(key, up: true));
+            }
         }
 
-        return false;
+        if (inputs.Count == 0) return false;
+        NativeMethods.SendInput((uint)inputs.Count, inputs.ToArray(), Marshal.SizeOf<NativeMethods.INPUT>());
+        return true;
     }
 
     private static System.Windows.IDataObject? TryGetClipboardData()
@@ -147,35 +150,76 @@ public sealed class SelectionCaptureService
         }
     }
 
+    /// <summary>恢复捕获前的剪贴板：优先整体恢复；失败（WPF 对图片等格式可能抛 OutOfMemoryException）
+    /// 时按 文件列表 → 图片 → 纯文本 逐级降级。</summary>
     private void RestoreClipboard(System.Windows.IDataObject? previous, string? previousText)
     {
-        try
+        if (previous is not null)
         {
-            if (previous is not null)
+            try
             {
                 System.Windows.Clipboard.SetDataObject(previous, copy: true);
                 return;
             }
+            catch (Exception ex)
+            {
+                _logger.Warn($"恢复剪贴板失败，改为按格式恢复：{ex.GetType().Name}: {ex.Message}");
+            }
 
-            if (!string.IsNullOrEmpty(previousText))
+            try
+            {
+                if (previous.GetDataPresent(System.Windows.DataFormats.FileDrop) &&
+                    previous.GetData(System.Windows.DataFormats.FileDrop) is string[] { Length: > 0 } files)
+                {
+                    var collection = new System.Collections.Specialized.StringCollection();
+                    collection.AddRange(files);
+                    System.Windows.Clipboard.SetFileDropList(collection);
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.Warn($"恢复剪贴板（文件列表）失败：{ex.GetType().Name}: {ex.Message}");
+            }
+
+            try
+            {
+                if (previous.GetDataPresent(System.Windows.DataFormats.Bitmap) &&
+                    previous.GetData(System.Windows.DataFormats.Bitmap) is BitmapSource bitmap)
+                {
+                    System.Windows.Clipboard.SetImage(bitmap);
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.Warn($"恢复剪贴板（图片）失败：{ex.GetType().Name}: {ex.Message}");
+            }
+        }
+
+        if (!string.IsNullOrEmpty(previousText))
+        {
+            try
             {
                 System.Windows.Clipboard.SetText(previousText);
                 return;
             }
-
-            // 捕获前剪贴板为空：清掉本次 Ctrl+C 写入的选区文本。
-            System.Windows.Clipboard.Clear();
+            catch (Exception ex)
+            {
+                _logger.Warn("恢复剪贴板文本失败", ex);
+            }
         }
-        catch (Exception ex)
+
+        // 捕获前剪贴板就是空的：清掉本次 Ctrl+C 写入的选区文本。
+        if (previous is null && string.IsNullOrEmpty(previousText))
         {
-            _logger.Warn("恢复剪贴板失败（不影响翻译）", ex);
             try
             {
-                if (!string.IsNullOrEmpty(previousText)) System.Windows.Clipboard.SetText(previousText);
+                System.Windows.Clipboard.Clear();
             }
             catch
             {
-                // 纯文本兜底恢复也失败时忽略
+                // 清空失败忽略
             }
         }
     }

@@ -171,6 +171,9 @@ public sealed class QuickTranslateViewModel : ObservableObject
     public bool IsInputEmpty => string.IsNullOrEmpty(InputText);
     public bool IsResultEmpty => string.IsNullOrEmpty(ResultText);
 
+    /// <summary>本次呼出是否通过选中文本捕获填入了 Content（决定初始焦点落在 Content 而不是语言行）。</summary>
+    public bool HasCapturedSelection { get; private set; }
+
     public bool IsContentFocused
     {
         get => _isContentFocused;
@@ -224,6 +227,7 @@ public sealed class QuickTranslateViewModel : ObservableObject
 
     public void OnShown()
     {
+        HasCapturedSelection = false;
         if (!_settings.Behavior.KeepInputBetweenSessions)
         {
             InputText = string.Empty;
@@ -391,6 +395,7 @@ public sealed class QuickTranslateViewModel : ObservableObject
     public void ApplyCapturedSelection(string text)
     {
         if (string.IsNullOrWhiteSpace(text)) return;
+        HasCapturedSelection = true;
         _settings.Translation.TargetLanguage = "zh-CN";
         SaveSettings();
         InputText = text.Trim();
