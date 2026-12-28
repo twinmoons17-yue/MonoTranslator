@@ -42,10 +42,10 @@ public sealed class AutoPasteService : IAutoPasteService
 
         var inputs = new[]
         {
-            CreateKey(NativeMethods.VkControl, up: false),
-            CreateKey(NativeMethods.VkV, up: false),
-            CreateKey(NativeMethods.VkV, up: true),
-            CreateKey(NativeMethods.VkControl, up: true)
+            NativeMethods.CreateKeyInput(NativeMethods.VkControl, up: false),
+            NativeMethods.CreateKeyInput(NativeMethods.VkV, up: false),
+            NativeMethods.CreateKeyInput(NativeMethods.VkV, up: true),
+            NativeMethods.CreateKeyInput(NativeMethods.VkControl, up: true)
         };
 
         var sent = NativeMethods.SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<NativeMethods.INPUT>());
@@ -57,17 +57,4 @@ public sealed class AutoPasteService : IAutoPasteService
 
         return new AutoPasteResult(true);
     }
-
-    private static NativeMethods.INPUT CreateKey(ushort virtualKey, bool up) => new()
-    {
-        Type = NativeMethods.InputKeyboard,
-        Data = new NativeMethods.InputUnion
-        {
-            Keyboard = new NativeMethods.KEYBDINPUT
-            {
-                VirtualKey = virtualKey,
-                Flags = up ? NativeMethods.KeyEventKeyUp : 0
-            }
-        }
-    };
 }

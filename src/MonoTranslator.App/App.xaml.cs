@@ -573,6 +573,11 @@ public partial class App : System.Windows.Application
         Check("Settings loaded", bootstrapper.Settings.SchemaVersion == 2, $"schemaVersion={bootstrapper.Settings.SchemaVersion}");
         Check("ApiKeyStore accessible", bootstrapper.ApiKeyStore is not null);
 
+        // SendInput 的 cbSize 必须等于 Win32 INPUT 的真实大小（x64=40 / x86=28），否则会以 ERROR_INVALID_PARAMETER 失败。
+        var inputSize = System.Runtime.InteropServices.Marshal.SizeOf<Platform.NativeMethods.INPUT>();
+        var expectedInputSize = IntPtr.Size == 8 ? 40 : 28;
+        Check("SendInput INPUT size", inputSize == expectedInputSize, $"size={inputSize}, expected={expectedInputSize}");
+
         var clipboard = bootstrapper.Clipboard;
         var marker = $"MonoTranslator-selftest-{Guid.NewGuid():N}";
         var clipboardOk = await clipboard.TrySetTextAsync(marker);

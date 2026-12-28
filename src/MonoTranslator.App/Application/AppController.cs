@@ -108,13 +108,18 @@ public sealed class AppController : IDisposable
         if (captured is { } focus) _lastFocusTarget = focus;
 
         string? selection = null;
-        try
+        // 前台是桌面 / 任务栏 / 本程序自己的窗口时（Capture 返回 null）没有可供复制的选区，
+        // 直接跳过，避免无谓地等待捕获超时、注入 Ctrl+C 或触碰剪贴板。
+        if (captured is not null)
         {
-            selection = await _selectionCapture.TryCaptureAsync().ConfigureAwait(true);
-        }
-        catch (Exception ex)
-        {
-            _logger.Warn("读取选中文本失败（忽略，按普通呼出处理）", ex);
+            try
+            {
+                selection = await _selectionCapture.TryCaptureAsync().ConfigureAwait(true);
+            }
+            catch (Exception ex)
+            {
+                _logger.Warn("读取选中文本失败（忽略，按普通呼出处理）", ex);
+            }
         }
 
         if (_disposed) return;

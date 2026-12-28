@@ -64,5 +64,10 @@ if ($Publish) {
         Move-Item $preservedUserData (Join-Path $dist '.monoTranslator') -Force
     }
     Copy-Item (Join-Path $root 'README.md') $dist -Force
+    # 安装脚本（installer\MonoTranslator.nsi）会打包这些文件
+    Copy-Item (Join-Path $root 'assets\icon.ico') $dist -Force
+    Copy-Item (Join-Path $root 'assets\Monotober-CodeSigning.cer') $dist -Force
+    Copy-Item (Join-Path $root 'assets\Run-MonoTranslator.cmd') $dist -Force
+    Copy-Item (Join-Path $root 'assets\Initialize-MonoTranslator.cmd') $dist -Force
     Write-Host "发布产物: $dist"
 }

@@ -39,3 +39,5 @@ Desktop.ini
 .installer-tools/
 .install-test/
 release/*.nsi
+
+release/

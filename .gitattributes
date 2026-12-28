@@ -1,0 +1,11 @@
+# 仓库内统一 LF；Windows 批处理（.cmd/.bat）保持 CRLF，避免 cmd.exe 解析异常
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# 二进制资源不做行尾转换
+*.png binary
+*.ico binary
+*.jpg binary
+*.exe binary
+*.cer binary
